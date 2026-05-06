@@ -1,0 +1,129 @@
+import asyncio
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import CommandStart
+from aiogram.types import FSInputFile
+import os
+
+TOKEN = "8672966297:AAFe9UY9DHto0aNbNpPwlro8vTsYC3ZmE7Y"
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+stage = {}
+
+PHOTOS = {
+    'grandma': 'grandma.jpg',
+    'woman': 'woman.jpg',
+    'monster': 'monster.jpg',
+    'good_woman': 'good_woman.jpg',
+    'man': 'man.jpg'
+}
+
+@dp.message(CommandStart())
+async def start(message: types.Message):
+    user_id = message.from_user.id
+    stage[user_id] = 1
+    await message.answer_photo(FSInputFile(PHOTOS['babka']))
+    await message.answer("Вы — женщина семидесяти лет, которой соседка нашла работу в ларьке.")
+    await message.answer("В вашей семье сейчас трудная материальная ситуация, поэтому вы согласились на эту работу.")
+    await message.answer("Подходя к ларьку, вы увидели письмо.")
+    await message.answer("1. Открыть\n2. Не открывать")
+
+@dp.message()
+async def game(message: types.Message):
+    user_id = message.from_user.id
+
+    if user_id not in stage:
+        return
+
+    current_stage = stage[user_id]
+
+    if current_stage == 1:
+        if message.text in ["1", "открыть", "Открыть"]:
+            stage[user_id] = 2
+            await message.answer("В письме написано:")
+            await message.answer(
+                "Поздравляем! Вы назначены на ночную смену в ларек у поворота. Смена с десяти вечера до шести утра. Ваша задача: обслуживать клиентов, следить за витриной, не выходить на улицу. Если вы читаете это, прошлый продавец стал жертвой чудовища."
+            )
+            await message.answer("Ну и что они мне тут написали?")
+            await message.answer("1. Выйти из ларька\n2. Остаться")
+        elif message.text in ["2", "не открывать", "Не открывать"]:
+            await message.answer("Конец.")
+            del stage[user_id]
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 2:
+        if message.text in ["1", "выйти", "Выйти"]:
+            await message.answer("Вы решили покинуть ларёк. Конец игры.")
+            del stage[user_id]
+        elif message.text in ["2", "остаться", "Остаться"]:
+            stage[user_id] = 3
+            if os.path.exists(PHOTOS['woman']):
+                await message.answer_photo(FSInputFile(PHOTOS['woman']))
+            else:
+                await message.answer("Фото женщины не найдено.")
+            await message.answer("Работает ли здесь кто-нибудь вкусненький?")
+            await message.answer("1. Только наличные\n2. Оскорбить")
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 3:
+        if message.text in ["1", "только наличные", "Только наличные"]:
+            stage[user_id] = 4
+            await message.answer("Женщина ушла...")
+            if os.path.exists(PHOTOS['monster']):
+                await message.answer_photo(FSInputFile(PHOTOS['monster']))
+            else:
+                await message.answer("Фото чудовища не найдено.")
+            await message.answer("Он пристально на вас смотрит...")
+            await message.answer("1. Положить газету\n2. Смотреть")
+        elif message.text in ["2", "оскорбить", "Оскорбить"]:
+            await message.answer("Вас убили.\nВы проиграли.")
+            del stage[user_id]
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 4:
+        if message.text in ["1", "положить газету", "Положить газету"]:
+            stage[user_id] = 5
+            await message.answer("Чудище ушло.")
+            if os.path.exists(PHOTOS['good_woman']):
+                await message.answer_photo(FSInputFile(PHOTOS['good_woman']))
+            else:
+                await message.answer("Фото доброй женщины не найдено.")
+            await message.answer("Здравствуйте, можно молоко?")
+            await message.answer("1. Конечно\n2. Нахамить")
+        elif message.text in ["2", "смотреть", "Смотреть"]:
+            await message.answer("Чудище убило вас.")
+            del stage[user_id]
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 5:
+        if message.text in ["1", "конечно", "Конечно"]:
+            stage[user_id] = 6
+            await message.answer("Пришёл злой мужик...")
+            if os.path.exists(PHOTOS['man']):
+                await message.answer_photo(FSInputFile(PHOTOS['man']))
+            else:
+                await message.answer("Фото мужика не найдено.")
+            await message.answer("Смену закрывай я из центра.")
+            await message.answer("Введите фразу:")
+        elif message.text in ["2", "нахамить", "Нахамить"]:
+            await message.answer("Клиент разозлился и вызвал охрану. Вас уволили.")
+            del stage[user_id]
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 6:
+        if "2040" in message.text.lower():
+            await message.answer("Вы выиграли")
+        else:
+            await message.answer("Вы проиграли.")
+        del stage[user_id]
+
+async def main():
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
