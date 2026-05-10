@@ -22,7 +22,7 @@ PHOTOS = {
 async def start(message: types.Message):
     user_id = message.from_user.id
     stage[user_id] = 1
-    await message.answer_photo(FSInputFile(PHOTOS['babka']))
+    await message.answer_photo(FSInputFile(PHOTOS['grandma']))
     await message.answer("Вы — женщина семидесяти лет, которой соседка нашла работу в ларьке.")
     await message.answer("В вашей семье сейчас трудная материальная ситуация, поэтому вы согласились на эту работу.")
     await message.answer("Подходя к ларьку, вы увидели письмо.")
@@ -44,7 +44,7 @@ async def game(message: types.Message):
             await message.answer(
                 "Поздравляем! Вы назначены на ночную смену в ларек у поворота. Смена с десяти вечера до шести утра. Ваша задача: обслуживать клиентов, следить за витриной, не выходить на улицу. Если вы читаете это, прошлый продавец стал жертвой чудовища."
             )
-            await message.answer("Ну и что они мне тут написали?")
+            await message.answer("Ну и что они мне тут написали? Какое чудовище? Пранкеры какие-то!")
             await message.answer("1. Выйти из ларька\n2. Остаться")
         elif message.text in ["2", "не открывать", "Не открывать"]:
             await message.answer("Конец.")
@@ -54,8 +54,17 @@ async def game(message: types.Message):
 
     elif current_stage == 2:
         if message.text in ["1", "выйти", "Выйти"]:
-            await message.answer("Вы решили покинуть ларёк. Конец игры.")
-            del stage[user_id]
+            await message.answer("Тьфу ты! Дверь закрыта… Чтоб им пусто было!")
+            await message.answer("Новое письмо появилось… Куда я вляпалась то… Сатанисты они уж точно! Прочту, чтоб они тут у нас накалякали.")
+            await message.answer("Также правила, чтобы выжить:\n1. Если к витрине подойдет худощавая женщина и спросит: \"Работает ли здесь кто-то вкусный\", просто скажите: \"Только наличные.\"\n2. За витриной может стоять непонятное существо - не смотрите ему в глаза. Просто положите в окошко старую газету.\n3. Если в 5:50 к вам обратится человек в рабочей форме и скажет: \"Смену закрывай я из центра\", Скажите слово в слово: Назови товар с артикулом 2040. Если знает, смена закончена. В ином случае спрячьтесь.\nЖелаем вам удачи.")
+            await message.answer("Да плевала я на это письмо! Главное пусть деньги заплатят.")
+            stage[user_id] = 3
+            if os.path.exists(PHOTOS['woman']):
+                await message.answer_photo(FSInputFile(PHOTOS['woman']))
+            else:
+                await message.answer("Фото женщины не найдено.")
+            await message.answer("Работает ли здесь кто-нибудь вкусненький?")
+            await message.answer("1. Только наличные\n2. Потаскушка, ты что мне тут говоришь? Я щас милицию вызову!")
         elif message.text in ["2", "остаться", "Остаться"]:
             stage[user_id] = 3
             if os.path.exists(PHOTOS['woman']):
@@ -63,38 +72,38 @@ async def game(message: types.Message):
             else:
                 await message.answer("Фото женщины не найдено.")
             await message.answer("Работает ли здесь кто-нибудь вкусненький?")
-            await message.answer("1. Только наличные\n2. Оскорбить")
+            await message.answer("1. Только наличные\n2. Потаскушка, ты что мне тут говоришь? Я щас милицию вызову!")
         else:
             await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
 
     elif current_stage == 3:
         if message.text in ["1", "только наличные", "Только наличные"]:
             stage[user_id] = 4
-            await message.answer("Женщина ушла...")
+            await message.answer("Женщина ушла, улыбаясь вам.")
             if os.path.exists(PHOTOS['monster']):
                 await message.answer_photo(FSInputFile(PHOTOS['monster']))
             else:
                 await message.answer("Фото чудовища не найдено.")
-            await message.answer("Он пристально на вас смотрит...")
-            await message.answer("1. Положить газету\n2. Смотреть")
-        elif message.text in ["2", "оскорбить", "Оскорбить"]:
-            await message.answer("Вас убили.\nВы проиграли.")
+            await message.answer("Он прям пристально на меня смотрит…")
+            await message.answer("1. Положить газету в окошко\n2. Играть в гляделки")
+        elif message.text in ["2", "потаскушка", "Потаскушка", "Потаскушка, ты что мне тут говоришь? Я щас милицию вызову!"]:
+            await message.answer("Женщина в эту же секунду сломала стекло и достала нож.\nВы проиграли.")
             del stage[user_id]
         else:
             await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
 
     elif current_stage == 4:
-        if message.text in ["1", "положить газету", "Положить газету"]:
+        if message.text in ["1", "положить газету в окошко", "Положить газету в окошко"]:
             stage[user_id] = 5
-            await message.answer("Чудище ушло.")
+            await message.answer("Чудище взяло газету и ушло.")
             if os.path.exists(PHOTOS['good_woman']):
                 await message.answer_photo(FSInputFile(PHOTOS['good_woman']))
             else:
                 await message.answer("Фото доброй женщины не найдено.")
-            await message.answer("Здравствуйте, можно молоко?")
-            await message.answer("1. Конечно\n2. Нахамить")
-        elif message.text in ["2", "смотреть", "Смотреть"]:
-            await message.answer("Чудище убило вас.")
+            await message.answer("Здравствуйте, можете, пожалуйста, дать молочка 3,2 %?")
+            await message.answer("1. Конечно\n2. А еще что, нечесть?")
+        elif message.text in ["2", "играть в гляделки", "Играть в гляделки"]:
+            await message.answer("Чудище сломало окно и набросилось на вас своими клыками.\nВы проиграли.")
             del stage[user_id]
         else:
             await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
@@ -102,24 +111,64 @@ async def game(message: types.Message):
     elif current_stage == 5:
         if message.text in ["1", "конечно", "Конечно"]:
             stage[user_id] = 6
-            await message.answer("Пришёл злой мужик...")
+            await message.answer("Вы даете ей молоко.\nБлагодарю")
+            await message.answer("Прости господи! не все тут нечесть… И как мне определять..")
             if os.path.exists(PHOTOS['man']):
                 await message.answer_photo(FSInputFile(PHOTOS['man']))
             else:
                 await message.answer("Фото мужика не найдено.")
-            await message.answer("Смену закрывай я из центра.")
-            await message.answer("Введите фразу:")
-        elif message.text in ["2", "нахамить", "Нахамить"]:
-            await message.answer("Клиент разозлился и вызвал охрану. Вас уволили.")
-            del stage[user_id]
+            await message.answer("Ну и что вы тут работаете?! Смысл работать ночью?!")
+            await message.answer("1. Слышь ты, орангутанг, я не собираюсь вести с тобой диалог! Вали отсюда\n2. Вот это прям сервис! Браво!")
+        elif message.text in ["2", "а еще что нечесть", "А еще что, нечесть?"]:
+            await message.answer("Вы не охамели? Что за сервис? Отзыв плохой напишу - вас уволят!\nЖенщина ушла")
+            await message.answer("Прости господи! не все тут нечесть… И как мне определять..")
+            stage[user_id] = 7
+            if os.path.exists(PHOTOS['man']):
+                await message.answer_photo(FSInputFile(PHOTOS['man']))
+            else:
+                await message.answer("Фото мужика не найдено.")
+            await message.answer("Ну и что вы тут работаете?! Смысл работать ночью?!")
+            await message.answer("1. Слышь ты, орангутанг, я не собираюсь вести с тобой диалог! Вали отсюда\n2. Вот это прям сервис! Браво!")
         else:
             await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
 
     elif current_stage == 6:
-        if "2040" in message.text.lower():
-            await message.answer("Вы выиграли")
+        if message.text in ["1", "слышь ты орангутанг", "Слышь ты, орангутанг, я не собираюсь вести с тобой диалог! Вали отсюда"]:
+            await message.answer("Вот это прям сервис! Браво!\nС такими как ты так и надо! Шмыляй отсюда!\nМужчина ушел.")
+            await message.answer("Вот и подошла почти смена…")
+            stage[user_id] = 8
+            await message.answer("Смену закрывай я из центра.")
+            await message.answer("Введите фразу:")
+        elif message.text in ["2", "вот это прям сервис браво", "Вот это прям сервис! Браво!"]:
+            await message.answer("Вот это прям сервис! Браво!\nМужчина ушел.")
+            await message.answer("Вот и подошла почти смена…")
+            stage[user_id] = 8
+            await message.answer("Смену закрывай я из центра.")
+            await message.answer("Введите фразу:")
         else:
-            await message.answer("Вы проиграли.")
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 7:
+        if message.text in ["1", "слышь ты орангутанг", "Слышь ты, орангутанг, я не собираюсь вести с тобой диалог! Вали отсюда"]:
+            await message.answer("Вот это прям сервис! Браво!\nС такими как ты так и надо! Шмыляй отсюда!\nМужчина ушел.")
+            await message.answer("Вот и подошла почти смена…")
+            stage[user_id] = 8
+            await message.answer("Смену закрывай я из центра.")
+            await message.answer("Введите фразу:")
+        elif message.text in ["2", "вот это прям сервис браво", "Вот это прям сервис! Браво!"]:
+            await message.answer("Вот это прям сервис! Браво!\nМужчина ушел.")
+            await message.answer("Вот и подошла почти смена…")
+            stage[user_id] = 8
+            await message.answer("Смену закрывай я из центра.")
+            await message.answer("Введите фразу:")
+        else:
+            await message.answer("Пожалуйста, выберите вариант: 1 или 2.")
+
+    elif current_stage == 8:
+        if message.text.lower() == "назови товар с артикулом 2040":
+            await message.answer("А зачем это?\nВы выиграли!")
+        else:
+            await message.answer("Олень ты!\nВы спрятались.\nВы выиграли!")
         del stage[user_id]
 
 async def main():
